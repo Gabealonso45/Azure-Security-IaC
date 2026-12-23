@@ -7,3 +7,7 @@ variable "prefix" {
   type    = string
   default = "hlg"
 }
+
+variable "alert_email" {
+  type = string
+}
