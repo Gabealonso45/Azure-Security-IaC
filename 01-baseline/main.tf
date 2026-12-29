@@ -100,3 +100,22 @@ resource "azurerm_subnet_network_security_group_association" "mgmt" {
   subnet_id                 = azurerm_subnet.mgmt.id
   network_security_group_id = azurerm_network_security_group.mgmt.id
 }
+
+resource "azurerm_log_analytics_workspace" "sec" {
+  name                = "law-${var.prefix}-sec"
+  location            = var.location
+  resource_group_name = azurerm_resource_group.baseline.name
+  sku                 = "PerGB2018"
+  retention_in_days   = 30
+  daily_quota_gb      = 0.5
+}
+
+resource "azurerm_monitor_diagnostic_setting" "activity" {
+  name                       = "diag-activity-to-law"
+  target_resource_id         = data.azurerm_subscription.current.id
+  log_analytics_workspace_id = azurerm_log_analytics_workspace.sec.id
+
+  enabled_log { category = "Administrative" }
+  enabled_log { category = "Security" }
+  enabled_log { category = "Policy" }
+}
