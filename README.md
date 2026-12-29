@@ -3,3 +3,10 @@ My path from manual Azure labs to secure infrastructure-as-code. Terraform modul
 
 # Network Baseline
 I created an explicit deny-all inbound rule with the 4096 priority. The purpose of this rule is to provide least privilege in the network layer by overriding Azure's default VNet-wide allow `AllowVnetInBound`. This is going to limit any potential attacker lateral movement to only the paths I have explicitly allowed. Everything is denied, except for any HTTPS (port 443) traffic inside the VNet. 
+
+# Logging & Scanning
+I installed Checkov to scan my IaC for any potential vulnerabilities. My baseline deploys a virtual network that contains an app subnet and a management subnet. These are protected by 2 NSGs I created that each contain 2 mrules that work together to not permit any traffic that isn't HTTPS (from Port 443). 
+
+Subscription activity logs (Administrative, Security, Policy) are sent to a Log Analytics workspace. This captures every change from any source, whether a portal click, a CLI command, or a Terraform deploy. It provides an audit trail, makes drift easy to trace back to who made it, and keeps logs beyond Azure's default 90-day retention.
+
+I scanned the code with Checkov to catch misconfigurations before anything is deployed. The baseline passes all checks with zero findings.
