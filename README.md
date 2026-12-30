@@ -10,3 +10,6 @@ I installed Checkov to scan my IaC for any potential vulnerabilities. My baselin
 Subscription activity logs (Administrative, Security, Policy) are sent to a Log Analytics workspace. This captures every change from any source, whether a portal click, a CLI command, or a Terraform deploy. It provides an audit trail, makes drift easy to trace back to who made it, and keeps logs beyond Azure's default 90-day retention.
 
 I scanned the code with Checkov to catch misconfigurations before anything is deployed. The baseline passes all checks with zero findings.
+
+# Remote State
+Terraform state has been stored in an Azure Storage account with blob versioning, 7-day soft delete, TLS 1.2, and shared key access disabled, so access is Entra ID only. The backend is built from its own folder (00-backend) with local state, so the infrastructure that holds state can never be destroyed by the code it tracks. 
