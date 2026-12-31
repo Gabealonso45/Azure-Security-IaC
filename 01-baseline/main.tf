@@ -14,6 +14,7 @@ resource "azurerm_virtual_network" "hub" {
   location            = var.location
   resource_group_name = azurerm_resource_group.baseline.name
   address_space       = ["10.10.0.0/16"]
+  tags                = local.common_tags
 }
 
 resource "azurerm_subnet" "app" {
@@ -28,12 +29,15 @@ resource "azurerm_subnet" "mgmt" {
   resource_group_name  = azurerm_resource_group.baseline.name
   virtual_network_name = azurerm_virtual_network.hub.name
   address_prefixes     = ["10.10.2.0/24"]
+
 }
+
 
 resource "azurerm_network_security_group" "app" {
   name                = "nsg-${var.prefix}-app"
   location            = var.location
   resource_group_name = azurerm_resource_group.baseline.name
+  tags                = local.common_tags
 
   security_rule {
     name                       = "Allow-HTTPS-From-VNet"
@@ -108,6 +112,7 @@ resource "azurerm_log_analytics_workspace" "sec" {
   sku                 = "PerGB2018"
   retention_in_days   = 30
   daily_quota_gb      = 0.5
+  tags                = local.common_tags
 }
 
 resource "azurerm_monitor_diagnostic_setting" "activity" {
@@ -118,4 +123,12 @@ resource "azurerm_monitor_diagnostic_setting" "activity" {
   enabled_log { category = "Administrative" }
   enabled_log { category = "Security" }
   enabled_log { category = "Policy" }
+}
+
+locals {
+  common_tags = {
+    project = "azure-secuirty-IaC"
+    owner   = "gabe"
+    managed = "terraform"
+  }
 }
